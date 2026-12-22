@@ -242,6 +242,28 @@ The dispatcher only works if the web server sends every request for a path that 
   The dispatcher routes on `REQUEST_URI`, which keeps the original path. The trailing-slash redirect of the
   standard `.htaccess` (extensionless GET → `/path/`) has no equivalent in this snippet; add an nginx `rewrite` for it
   if the site's URLs rely on it (CMS page URLs end in a slash).
+* **Routes that end in `.php` under nginx.** The `location /` above does not cover these. PHP is normally handled by a
+  regex location (`location ~ \.php`), which takes precedence over `location /`, so nginx passes the request straight
+  to PHP-FPM, which looks for the script on disk. In 3.x those scripts existed in `html/`; in 4.0 they are routes
+  without a file, so the request ends in a `404` (typically `File not found.`) and never reaches the dispatcher. This
+  affects `/mc.php`, `/files/rtefile.php` and redirects for old 3.x URLs in the site plugin, such as
+  `/files/file.php`. Pages and `/vwm/` can work normally, so it is easily missed. Seen in practice on a site whose PHP
+  was set to be served by nginx. Remedies: let Apache serve PHP, so that `.htaccess` applies (in Plesk: the PHP handler
+  *FPM application served by Apache*), or give the PHP location the same fallback (not verified in production):
+
+  ```nginx
+  location ~ \.php$ {
+      try_files $uri /index.php$is_args$args;
+      # existing fastcgi_* directives
+  }
+  ```
+
+  Check it with a `.php` path that does not exist. The response must come from e-Grip (the site's own 404 page), not
+  from nginx or PHP-FPM:
+
+  ```bash
+  curl -si 'https://<domain>/does-not-exist.php' | head -n 40
+  ```
 * **Server-wide aliases left over from e-Grip 3.** Servers that served the PEAR packages from the include_path
   often have a global Apache alias for the PEAR data dir, such as `Alias /pear/ "/usr/share/php/data/"`. An alias is
   applied before `.htaccess` and the dispatcher, so requests for `/pear/*` (the `vwm-legacy-site` routes for the
@@ -298,7 +320,7 @@ plugins and `vendor/grip/vwm-legacy-site` (cleanup script, legacy controllers, `
 | Front controller | `html/index.php`: legacy bootstrap or dispatcher |
 | Site plugin | `src/`, `plugin[...]` params in `vwm_config.xml` |
 | Cron jobs | server crontab entries that call `script/` |
-| **[HUMAN]** Web server | Apache (`.htaccess`) or nginx only; server-wide aliases for `/pear/` or other e-Grip 4 route prefixes (1.7) |
+| **[HUMAN]** Web server | Apache (`.htaccess`) or nginx only, and which of the two serves PHP (in Plesk: the PHP handler of the domain); server-wide aliases for `/pear/` or other e-Grip 4 route prefixes (1.7) |
 
 ### 2.3 Dry-run the cleanup on a copy
 
@@ -867,8 +889,8 @@ production database) and then on **production** (after a backup of the database 
 3. Run `sql/upgrade-4.sql` once (e.g. with the `mysql` client or phpMyAdmin).
 4. Open `/vwm/schemaManager/`: only the `open` updates of the plan are listed. Apply them.
 5. Reload PHP-FPM (the database ini and the classloader are cached) and run the test checklist (section 4).
-   Check that a back-end asset (`/pear/VWM/assets/...`) and a route without a physical file are served by e-Grip 4
-   (1.7).
+   Check that a back-end asset (`/pear/VWM/assets/...`), a route without a physical file and a `.php` path without a
+   physical file (`/does-not-exist.php`) are served by e-Grip 4 (1.7).
 6. **[HUMAN]** update the cron jobs on the server (3.10). Tag the release on `main`.
 
 Drop the tables of removed modules (3.3) in a later release, through `config/updates.xml`. Remove the two one-time
@@ -893,6 +915,8 @@ scripts from the branch once production runs on e-Grip 4.
   `/robots.txt`, `/images/cached/...`, `/images/uploads/...`, `/assets/...`, `/files/file.php5?...`, `/mc.php`.
 * Back end: the assets under `/pear/VWM/assets/...` load (CSS and JavaScript of `/vwm/`), and so do routes without a
   physical file, such as `/vwm/schemaManager/` (1.7).
+* `.php` URLs without a physical file reach e-Grip: `/does-not-exist.php` gives the site's own 404 page, and old 3.x
+  URLs that the content links to (such as `/files/file.php?id=<id>`) work on every domain of the site (1.7).
 * Console: `php script/run.php -m <MODULE> -a <Action>` for every cron job.
 * The PHP error log is clean, including PHP 8.x deprecations.
 
@@ -918,3 +942,4 @@ scripts from the branch once production runs on e-Grip 4.
 | `COMPOSER_ALLOW_SUPERUSER` not set in a root container | installer plugin skipped, empty `plugins/` | set it |
 | Server-wide `Alias /pear/` to the PEAR data dir (e-Grip 3 servers) | `/pear/VWM/assets/*` never reaches e-Grip 4; back end without CSS/JavaScript, `404` or `500` | remove or override the alias, or serve without Apache (1.7) |
 | Site served by nginx without Apache | `.htaccess` is ignored; every route without a physical file gives a `404` | `try_files ... /index.php` in the nginx configuration (1.7) |
+| PHP served by nginx, `.php` routes without a physical file | `/mc.php`, `/files/rtefile.php` and redirects for old URLs such as `/files/file.php` give a `404`, while pages and `/vwm/` can work | let Apache serve PHP, or add the fallback to the PHP location in nginx (1.7) |
