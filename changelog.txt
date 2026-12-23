@@ -2,10 +2,15 @@
  NEXT VERSION
 ---------------------------------------------
 
-- add ip-restrictions: restricting back-end access by IP address, with ranges, end date, timeout and regaining access
-- add using-the-api: API documentation, scopes, access keys, OAuth 2.0, requests and errors
-- developer's guide: new chapter 12 on the REST API (registering an API, config/api.xml, actions, logging, mounts)
-- upgrade-egrip3-to-egrip4: routes that end in .php (/mc.php, redirects for old URLs such as /files/file.php) give a 404 when nginx serves PHP; explanation, remedies and a check in the web server section, the facts, roll-out, test checklist and pitfalls
+---------------------------------------------
+ Release: egrip4-docs-1.2.0
+ Date:    2026-12-23
+---------------------------------------------
+
+- Document IP restrictions for the back-end
+- Document schema update locks and the schema manager API
+- Document the REST API: user guide and developer's guide chapter
+- Upgrade guide: check .php routes when nginx serves PHP
 
 ---------------------------------------------
  Release: egrip4-docs-1.1.0
