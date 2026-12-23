@@ -31,3 +31,4 @@ Placeholders: `<site>` (lowercase site name, as in `egrip-<site>`), `<Site>` (PH
 | 9 | [Command line scripts](developers-guide/command-line-scripts.md) | `Command` interface, `CommandRegistry`, `script/run.php` |
 | 10 | [Working on plugins and libraries](developers-guide/working-on-plugins-and-libraries.md) | Symlinking plugins and Composer libraries from a workspace into a client checkout |
 | 11 | [Setting up a new site](developers-guide/new-site.md) | Repository, database and `vwm_config.xml` for a new e-Grip 4 site |
+| 12 | [REST API](developers-guide/api.md) | `ApiRegistry`, `config/api.xml`, base actions, logging writes, mounts |

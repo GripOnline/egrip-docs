@@ -9,6 +9,7 @@ client implementation can carry an up-to-date copy of the docs as a (dev) depend
 | Document | Description |
 |---|---|
 | [docs/upgrade-egrip3-to-egrip4.md](docs/upgrade-egrip3-to-egrip4.md) | Upgrading an e-Grip 3.x client branch to e-Grip 4 in one step, with one-time scripts for the database and for removing files on the servers (also usable as instructions for AI coding agents) |
+| [docs/using-the-api.md](docs/using-the-api.md) | Using the REST API: documentation, scopes, access keys, OAuth 2.0, requests and errors |
 | [docs/developers-guide.md](docs/developers-guide.md) | **Developer's guide** (index of the chapters below): how the e-Grip 4 framework works |
 | [docs/developers-guide/application-framework.md](docs/developers-guide/application-framework.md) | Developer's guide 1: application framework and the `Context` object |
 | [docs/developers-guide/plugins-and-events.md](docs/developers-guide/plugins-and-events.md) | Developer's guide 2: `PluginManager` and `EventDispatcher` |
@@ -21,6 +22,7 @@ client implementation can carry an up-to-date copy of the docs as a (dev) depend
 | [docs/developers-guide/command-line-scripts.md](docs/developers-guide/command-line-scripts.md) | Developer's guide 9: command line scripts |
 | [docs/developers-guide/working-on-plugins-and-libraries.md](docs/developers-guide/working-on-plugins-and-libraries.md) | Developer's guide 10: working on plugins and Composer libraries |
 | [docs/developers-guide/new-site.md](docs/developers-guide/new-site.md) | Developer's guide 11: setting up a new site |
+| [docs/developers-guide/api.md](docs/developers-guide/api.md) | Developer's guide 12: REST API: registering an API, `config/api.xml`, actions, logging and mounts |
 
 ## Example implementation
 
