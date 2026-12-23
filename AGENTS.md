@@ -15,7 +15,7 @@ the Composer package `grip/egrip-docs`.
    repository only contains Markdown. Documents live in `docs/`, one topic per file, written in English. Code that readers
    need (templates, small scripts, commands) goes in fenced code blocks inside the documents.
 4. Keep [README.md](README.md) up to date: every document in `docs/` is listed in its contents table.
-   Add a line for every change under `NEXT VERSION` in `changelog.txt`.
+   Do not change `changelog.txt` for every commit, this is done when making a new release.
 5. State facts you verified against the platform code (package names, class names, event names,
    versions) precisely, and mark anything that is not verified as such.
 
