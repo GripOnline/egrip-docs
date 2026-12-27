@@ -86,10 +86,11 @@ but only when the process that holds it no longer runs.
 
 ### Schema manager API
 
-With the VWM API plugin (`egrip-plugin-vwm-api`) installed, the schema manager plugin exposes the API
-`schemamanager` at `/api/modules/schemamanager/` (documentation at `/api/modules/swagger.html`). It uses the same
-authentication as the other APIs: a personal access key or OAuth token (`Authorization: Bearer ...`), or the VWM
-session.
+The schema manager plugin exposes the API `schemamanager` in its own mount at `/api/schemamanager/` (documentation at
+`/api/schemamanager/swagger.html`). It is not part of the `modules` mount and does not need the VWM API plugin
+(`egrip-plugin-vwm-api`). It uses the same authentication as the other APIs: a personal access key or OAuth token
+(`Authorization: Bearer ...`), or the VWM session. A session can only read: `POST` and `DELETE` require an access key
+or OAuth token and otherwise return `403` with error code `token_required`.
 
 | Method | Path | Scope | Description |
 |---|---|---|---|
@@ -113,5 +114,5 @@ scopes in `vwm_group_allowedscope` with module `schemamanager`, and an access ke
 as well. Example of a deploy step:
 
 ```bash
-curl -fsS -X POST -H "Authorization: Bearer $EGRIP_ACCESS_KEY" https://www.example.com/api/modules/schemamanager/v1/updates/execute
+curl -fsS -X POST -H "Authorization: Bearer $EGRIP_ACCESS_KEY" https://www.example.com/api/schemamanager/v1/updates/execute
 ```
