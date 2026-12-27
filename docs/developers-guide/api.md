@@ -18,15 +18,20 @@ documentation. This chapter describes how to add an API. How to call one is desc
 | `grip/egrip-plugin-vwm-api` | the route `/api/modules/*`, the `modules` mount, the `vwm` API and the OAuth discovery document |
 | `grip/egrip-plugin-cms-api`, `grip/egrip-plugin-ml-api` | the `cms` and `ml` APIs; their classes are in `grip/cms` and `grip/ml` |
 | `grip/vwm-legacy-site`, `grip/egrip-plugin-vwm-legacy-site` | the consent screen and token action, and the routes `/oauth/authorize` and `/oauth/token` |
-| `grip/egrip-plugin-auth-module`, `grip/egrip-plugin-vwm-module` | back-end screens for group scopes, access keys and OAuth clients |
-| `grip/egrip-plugin-vwm-schema` (4.4.0 or later) | the tables `vwm_group_allowedscope`, `vwm_user_accesskey`, `vwm_oauth_client` and `vwm_oauth_authorization` |
+| `grip/egrip-plugin-auth-module`, `grip/egrip-plugin-vwm-module` | back-end screens for scopes of groups and users, system users, access keys and OAuth clients |
+| `grip/egrip-plugin-vwm-schema` (4.4.0 or later) | the tables `vwm_group_allowedscope`, `vwm_user_accesskey`, `vwm_oauth_client` and `vwm_oauth_authorization`; from 4.7.0 also `vwm_user_allowedscope` |
+
+Scopes for individual users and system users with a fixed domain need `grip/vwm` 1.58.0, `grip/pear-vwm` 1.90.0,
+`grip/vwm-legacy-site` 1.69.0, `egrip-plugin-auth-module` 1.6.0 and `egrip-plugin-vwm-schema` 4.7.0, or later versions.
+Update these packages together and execute the schema updates afterwards: with an older `grip/pear-vwm`, the scopes of
+a user are not saved and no error is shown.
 
 ## How a request is handled
 
 1. The route sends the request to `ApiController`, which finds the **mount** that the URL belongs to, the API, and the
    endpoint and method in the configuration of that API.
 2. The credentials are resolved: access key, OAuth token, or the back-end session. The scopes of the method are
-   compared with the scopes of the user's groups, limited to those of the key or token.
+   compared with the scopes of the user and the user's groups, limited to those of the key or token.
 3. The query and path parameters are validated.
 4. The **action** runs. A base action uses a **validator**, a **persister** and a **translator** for this.
 5. The result is returned as JSON, limited to the fields in the schema. Exceptions become a standard error response;
@@ -222,5 +227,4 @@ The memory stores in `grip/vwm` are for tests only: they do not keep anything be
 * An MCP server. The OpenAPI document does contain hints for generating MCP tools (`x-mcp`, `x-lookup`, links).
 * API endpoints for managing users, groups and rights.
 * XML requests and responses. `SerializerRegistry` can hold several formats, but only JSON is registered.
-* A separate type of user for integrations; use a normal user in a group with limited scopes.
 * Dynamic client registration for OAuth.

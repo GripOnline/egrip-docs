@@ -37,13 +37,15 @@ as yourself, with your own rights, on the live data of the site.
 A scope is the right to use a part of an API, such as `mailings:read` or `pages:write`. Swagger shows which scopes an
 operation needs.
 
-* Scopes are granted to **groups**, on the tab **Authorized scopes** ("Geautoriseerde scopes") of a group. A user has
-  the scopes of all their groups together. They cannot be granted to an individual user.
+* Scopes are granted to **groups** and to **individual users**, on the tab **Authorized scopes** ("Geautoriseerde
+  scopes") of the group or user. A user has the scopes of all their groups and their own scopes together. Scopes for
+  individual users need the package versions listed in the [developer's guide](developers-guide/api.md#packages).
 * Members of the administrators group (id 1) have every scope.
-* If you are not an administrator, you can only change the scopes on a group that you have yourself. Other scopes
-  that the group already has are kept.
+* If you are not an administrator, you can only change the scopes on a group or user that you have yourself. Other
+  scopes that the group or user already has are kept. You cannot change the scopes of your own account.
 * An access key or OAuth token can only **limit** the scopes of its user, never extend them. This is checked on every
-  request: when a group loses a scope, existing keys of its members lose it too.
+  request: when a user loses a scope, because it is removed from the user or from a group, the existing keys of that
+  user lose it too.
 * An API can check more than scopes. The CMS API also applies the read and write rights of the content itself.
 
 After installing the CMS API on an existing site, the CMS scopes of the groups can be derived from their existing
@@ -61,7 +63,7 @@ php script/run.php CmsApi:SeedGroupScopes
 
 | Method | Use it for | Scopes |
 |---|---|---|
-| back-end session (cookie) | trying out endpoints in Swagger | all scopes of your groups |
+| back-end session (cookie) | trying out endpoints in Swagger | all scopes that you have |
 | access key | scripts and integrations of your own | the scopes selected for the key |
 | OAuth 2.0 | applications that act on behalf of users | the scopes the user agreed to |
 
@@ -87,8 +89,16 @@ Send the key as a bearer token:
 curl -H "Authorization: Bearer <access key>" https://<domain>/api/modules/vwm/v1/me
 ```
 
-For an integration that should not act as a person, create a separate user in a group that only has the scopes and
-rights the integration needs, and create the key for that user.
+For an integration that should not act as a person, create a **system user**:
+
+1. Choose **Add System User** ("Systeemgebruiker toevoegen") in user management. Enter only the first part of the
+   username: a fixed domain is added to it, by which e-Grip recognizes system users. Normal users cannot get a username
+   with that domain.
+2. Save the user, open it again and select the scopes the integration needs on the tab **Authorized scopes**.
+3. Create a key on the tab **Access keys**.
+
+A group is only needed for rights other than scopes, such as the read and write rights that the CMS API checks.
+Users that were created for an integration before system users had this domain are treated as normal users.
 
 ### OAuth 2.0
 

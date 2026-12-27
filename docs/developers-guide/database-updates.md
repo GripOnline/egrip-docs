@@ -109,9 +109,10 @@ returns `409` with error code `plan_changed`. Without a body, all pending update
 * `500`, `failed`: a query failed. The updates before it were executed; `failedUpdate`, `failedQuery`,
   `errorMessage` and `remainingQueries` describe the failure, as on the schema manager page.
 
-Missing or circular requirements give `422`. Administrators (group 1) may use both scopes. Other groups need the
-scopes in `vwm_group_allowedscope` with module `schemamanager`, and an access key or OAuth client needs the scopes
-as well. Example of a deploy step:
+Missing or circular requirements give `422`. Administrators (group 1) may use both scopes. Other users need the
+scopes of module `schemamanager`, granted to one of their groups (`vwm_group_allowedscope`) or to the user itself
+(`vwm_user_allowedscope`), and an access key or OAuth client needs the scopes as well. For a deploy script, use a
+[system user](../using-the-api.md#access-keys). Example of a deploy step:
 
 ```bash
 curl -fsS -X POST -H "Authorization: Bearer $EGRIP_ACCESS_KEY" https://www.example.com/api/schemamanager/v1/updates/execute
